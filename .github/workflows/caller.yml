@@ -1,0 +1,23 @@
+name: Caller
+on: 
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment
+        type: choice
+        options: [dev, staging, prod, test]
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    with:
+      env: ${{ inputs.target }}
+      retries: ${{ fromJASON(vars.RETRIES) }}
+    secrets: 
+      API_KEY: ${{ secrets.APIKEY }}
+  report:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Verdict ${{ needs.check.outputs.verdict }}" >> "$GITHUB_STEP_SUMMARY"
