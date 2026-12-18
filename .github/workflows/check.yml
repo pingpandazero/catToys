@@ -1,7 +1,7 @@
 name: CatToys Check
 on: 
  workflow_call: 
-   inputs:
+  inputs:
      env: 
        required: true
        type: string
