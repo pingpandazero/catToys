@@ -1,0 +1,36 @@
+name: CatToys Check
+on: 
+ workflow_call: 
+   inputs:
+     env: 
+       required: true
+       type: string
+      retries:
+        type: number
+        default: 1
+    secrets:
+      API_KEY:
+        required: true
+    outputs:
+      verdict:
+        value: ${{ jobs.check.outputs.verdict }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      verdict: ${{ steps.v.outputs.verdict }}
+    env:
+      ENVNAME: ${{ inputs.env }}
+      RETRIES: ${{ inputs.retries }}
+      KEY: ${{ secrets.API_KEY }}
+    steps:
+      - id: v
+        run: |
+          case "$ENVNAME" in dev|staging|prod) V=ok ;; *) V=bad-env ;; esac
+          [ "${#KEY}" -ge 8 ] || V=bad-key
+          echo "verdict=$V" >> "$GITHUB_OUTPUT"
+          echo "Env $ENVNAME, retries $RETRIES, key length ${#KEY}" >> "$GITHUB_STEP_SUMMARY"
+      - run: echo "Key is $KEY"
+      - if: steps.v.outputs.verdict != 'ok'
+        run: exit 1
