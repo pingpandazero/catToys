@@ -12,7 +12,7 @@ jobs:
     uses: ./.github/workflows/check.yml
     with:
       env: ${{ inputs.target }}
-      retries: ${{ fromJASON(vars.RETRIES) }}
+      retries: ${{ fromJSON(vars.RETRIES) }}
     secrets: 
       API_KEY: ${{ secrets.APIKEY }}
   report:
